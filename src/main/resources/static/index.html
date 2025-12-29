@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Supplier Management System</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: linear-gradient(120deg, #eef2f3, #d9e2ec);
+        }
+
+        .header {
+            background: linear-gradient(90deg, #0d6efd, #0047ab);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            font-size: 32px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .subtitle {
+            font-size: 14px;
+            margin-top: 6px;
+            opacity: 0.9;
+        }
+
+        .container {
+            width: 90%;
+            margin: auto;
+            margin-top: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .card h2 {
+            margin-top: 0;
+            color: #0d6efd;
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 10px;
+        }
+
+        input {
+            width: 30%;
+            padding: 12px;
+            margin: 10px 8px 10px 0;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            padding: 12px 22px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-add { background: #198754; color: white; }
+        .btn-update { background: #0d6efd; color: white; }
+        .btn-load { background: #212529; color: white; }
+        .btn-delete { background: #dc3545; color: white; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th {
+            background: #212529;
+            color: white;
+            padding: 15px;
+        }
+
+        td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #dee2e6;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="header">
+    Supplier Management System
+    <div class="subtitle">
+        Spring Boot REST API + Frontend CRUD Application
+    </div>
+</div>
+
+<div class="container">
+
+    <!-- ADD SUPPLIER -->
+    <div class="card">
+        <h2>Add Supplier</h2>
+        <input id="addId" placeholder="Supplier ID">
+        <input id="addName" placeholder="Supplier Name">
+        <input id="addContact" placeholder="Contact Number">
+        <br><br>
+        <button class="btn-add" onclick="addSupplier()">Add Supplier</button>
+    </div>
+
+    <!-- UPDATE SUPPLIER -->
+    <div class="card">
+        <h2>Update Supplier</h2>
+        <input id="updId" placeholder="Supplier ID">
+        <input id="updName" placeholder="New Name">
+        <input id="updContact" placeholder="New Contact">
+        <br><br>
+        <button class="btn-update" onclick="updateSupplier()">Update Supplier</button>
+    </div>
+
+    <!-- ALL SUPPLIERS -->
+    <div class="card">
+        <h2>All Suppliers</h2>
+        <button class="btn-load" onclick="loadSuppliers()">Load Suppliers</button>
+
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Contact</th>
+                <th>Action</th>
+            </tr>
+            </thead>
+            <tbody id="supplierTable"></tbody>
+        </table>
+    </div>
+
+</div>
+
+<script>
+    const API = "http://localhost:8080/suppliers";
+
+    function addSupplier() {
+        fetch(API, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                id: addId.value,
+                name: addName.value,
+                contact: addContact.value
+            })
+        }).then(r => r.text()).then(alert).then(loadSuppliers);
+    }
+
+    function updateSupplier() {
+        fetch(`${API}/${updId.value}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                name: updName.value,
+                contact: updContact.value
+            })
+        }).then(r => r.text()).then(alert).then(loadSuppliers);
+    }
+
+    function loadSuppliers() {
+        fetch(API).then(r => r.json()).then(data => {
+            supplierTable.innerHTML = "";
+            data.forEach(s => {
+                supplierTable.innerHTML += `
+                    <tr>
+                        <td>${s.id}</td>
+                        <td>${s.name}</td>
+                        <td>${s.contact}</td>
+                        <td>
+                            <button class="btn-delete" onclick="deleteSupplier(${s.id})">
+                                Delete
+                            </button>
+                        </td>
+                    </tr>`;
+            });
+        });
+    }
+
+    function deleteSupplier(id) {
+        fetch(`${API}/${id}`, { method: "DELETE" })
+            .then(r => r.text()).then(alert).then(loadSuppliers);
+    }
+</script>
+
+</body>
+</html>
