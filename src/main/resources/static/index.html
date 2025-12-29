@@ -17,7 +17,6 @@
             text-align: center;
             font-size: 32px;
             font-weight: bold;
-            letter-spacing: 1px;
             box-shadow: 0 4px 10px rgba(0,0,0,0.2);
         }
 
@@ -61,12 +60,13 @@
             border-radius: 8px;
             border: none;
             cursor: pointer;
+            color: white;
         }
 
-        .btn-add { background: #198754; color: white; }
-        .btn-update { background: #0d6efd; color: white; }
-        .btn-load { background: #212529; color: white; }
-        .btn-delete { background: #dc3545; color: white; }
+        .btn-add { background: #198754; }
+        .btn-update { background: #0d6efd; }
+        .btn-load { background: #212529; }
+        .btn-delete { background: #dc3545; }
 
         table {
             width: 100%;
@@ -140,53 +140,76 @@
 </div>
 
 <script>
-    const API = "http://localhost:8080/suppliers";
+    const API = "http://localhost:8081/suppliers";
 
     function addSupplier() {
+        const supplier = {
+            id: document.getElementById("addId").value,
+            name: document.getElementById("addName").value,
+            contact: document.getElementById("addContact").value
+        };
+
+        console.log("Adding:", supplier);
+
         fetch(API, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                id: addId.value,
-                name: addName.value,
-                contact: addContact.value
-            })
-        }).then(r => r.text()).then(alert).then(loadSuppliers);
+            body: JSON.stringify(supplier)
+        })
+        .then(res => res.text())
+        .then(msg => {
+            alert(msg);
+            loadSuppliers();
+        })
+        .catch(err => {
+            console.error(err);
+            alert("Error adding supplier");
+        });
     }
 
     function updateSupplier() {
-        fetch(`${API}/${updId.value}`, {
+        const id = document.getElementById("updId").value;
+
+        fetch(`${API}/${id}`, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-                name: updName.value,
-                contact: updContact.value
+                name: document.getElementById("updName").value,
+                contact: document.getElementById("updContact").value
             })
-        }).then(r => r.text()).then(alert).then(loadSuppliers);
+        })
+        .then(res => res.text())
+        .then(alert)
+        .then(loadSuppliers);
     }
 
     function loadSuppliers() {
-        fetch(API).then(r => r.json()).then(data => {
-            supplierTable.innerHTML = "";
-            data.forEach(s => {
-                supplierTable.innerHTML += `
-                    <tr>
-                        <td>${s.id}</td>
-                        <td>${s.name}</td>
-                        <td>${s.contact}</td>
-                        <td>
-                            <button class="btn-delete" onclick="deleteSupplier(${s.id})">
-                                Delete
-                            </button>
-                        </td>
-                    </tr>`;
+        fetch(API)
+            .then(res => res.json())
+            .then(data => {
+                const table = document.getElementById("supplierTable");
+                table.innerHTML = "";
+                data.forEach(s => {
+                    table.innerHTML += `
+                        <tr>
+                            <td>${s.id}</td>
+                            <td>${s.name}</td>
+                            <td>${s.contact}</td>
+                            <td>
+                                <button class="btn-delete" onclick="deleteSupplier(${s.id})">
+                                    Delete
+                                </button>
+                            </td>
+                        </tr>`;
+                });
             });
-        });
     }
 
     function deleteSupplier(id) {
         fetch(`${API}/${id}`, { method: "DELETE" })
-            .then(r => r.text()).then(alert).then(loadSuppliers);
+            .then(res => res.text())
+            .then(alert)
+            .then(loadSuppliers);
     }
 </script>
 
